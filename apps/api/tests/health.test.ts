@@ -42,4 +42,21 @@ describe('GET /api/v1/health & error handling', () => {
       code: 'NOT_FOUND',
     });
   });
+
+  it('returns 400 (not 500) when the request body is malformed JSON', async () => {
+    const app = createApp({
+      clientUrl: 'http://localhost:5173',
+      checkDbState: () => 'connected',
+    });
+
+    const res = await request(app)
+      .post('/api/v1/auth/login')
+      .set('Content-Type', 'application/json')
+      .send('{not valid json');
+
+    expect(res.status).toBe(400);
+    expect(res.body.error).toMatchObject({
+      code: 'VALIDATION_ERROR',
+    });
+  });
 });

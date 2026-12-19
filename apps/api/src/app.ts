@@ -31,9 +31,12 @@ export function createApp(options: CreateAppOptions): Express {
   app.set('trust proxy', 1);
   app.use(requestIdMiddleware);
   app.use(helmet());
+  // Normalize the allowed origin: a trailing slash (e.g. "http://localhost:5173/") never
+  // matches the browser's Origin header and would silently block credentialed requests.
+  const allowedOrigin = options.clientUrl.replace(/\/+$/, '');
   app.use(
     cors({
-      origin: options.clientUrl,
+      origin: allowedOrigin,
       credentials: true,
     }),
   );

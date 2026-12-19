@@ -16,8 +16,8 @@ Represents Tenants, Maintenance Staff, and Property Managers/Owners.
 | `role` | `enum` | Yes | `'TENANT' \| 'STAFF' \| 'MANAGER'` |
 | `passwordHash` | `string` | No | Argon2 hash (null if Google-only until password set) |
 | `googleId` | `string` | No | Google `sub` claim |
-| `propertyId` | `ObjectId` | Conditional | Required for `TENANT` and `STAFF`; null for `MANAGER` (who owns properties via `Properties.managerId`) |
-| `unitId` | `ObjectId` | Conditional | Required for `TENANT`; null for `STAFF` and `MANAGER` |
+| `propertyId` | `ObjectId` | Conditional | Set for linked `TENANT` and `STAFF`; absent for a self-registered unassigned tenant and `MANAGER` (who owns properties via `Properties.managerId`) |
+| `unitId` | `ObjectId` | Conditional | Set for a linked `TENANT`; absent for an unassigned tenant, `STAFF`, and `MANAGER` |
 | `isActive` | `boolean` | Yes | Default `true` |
 | `refreshTokenHash` | `string` | No | SHA-256 of active refresh token (for revocation) |
 | `createdAt` | `Date` | Yes | Mongoose timestamps |

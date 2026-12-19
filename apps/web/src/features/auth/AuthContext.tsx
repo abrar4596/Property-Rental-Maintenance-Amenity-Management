@@ -1,4 +1,12 @@
-import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
 import type { UserDto } from '@property-ops/shared';
 import { apiFetch } from '../../api/client.js';
 
@@ -13,15 +21,27 @@ interface AuthContextValue {
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<UserDto | null>(null);
+  const [user, setAuthUser] = useState<UserDto | null>(null);
   const [loading, setLoading] = useState(true);
+  const userUpdateVersion = useRef(0);
+
+  const setUser = useCallback((nextUser: UserDto | null) => {
+    userUpdateVersion.current += 1;
+    setAuthUser(nextUser);
+    setLoading(false);
+  }, []);
 
   const refreshMe = useCallback(async () => {
+    const requestVersion = userUpdateVersion.current;
     try {
       const res = await apiFetch<{ data: { user: UserDto } }>('/auth/me');
-      setUser(res.data.user);
+      if (requestVersion === userUpdateVersion.current) {
+        setAuthUser(res.data.user);
+      }
     } catch {
-      setUser(null);
+      if (requestVersion === userUpdateVersion.current) {
+        setAuthUser(null);
+      }
     } finally {
       setLoading(false);
     }
@@ -37,7 +57,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } finally {
       setUser(null);
     }
-  }, []);
+  }, [setUser]);
 
   return (
     <AuthContext.Provider value={{ user, loading, setUser, refreshMe, logout }}>

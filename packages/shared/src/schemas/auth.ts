@@ -6,6 +6,23 @@ export const loginSchema = z.object({
   password: z.string().min(1, 'Password is required'),
 });
 
+export const registerSchema = z
+  .object({
+    email: z.string().trim().email('Valid email is required').toLowerCase(),
+    password: z.string().min(8, 'Password must be at least 8 characters').max(128),
+    confirmPassword: z.string().min(1, 'Please confirm your password'),
+    token: z.string().min(1, 'Invite token is required').optional(),
+  })
+  .superRefine((data, ctx) => {
+    if (data.password !== data.confirmPassword) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['confirmPassword'],
+        message: 'Passwords do not match',
+      });
+    }
+  });
+
 export const googleAuthSchema = z.object({
   idToken: z.string().min(1, 'Google ID token is required'),
 });
@@ -14,10 +31,22 @@ export const forgotPasswordSchema = z.object({
   email: z.string().trim().email('Valid email is required').toLowerCase(),
 });
 
-export const resetPasswordSchema = z.object({
-  token: z.string().min(1, 'Reset token is required'),
-  newPassword: z.string().min(8, 'Password must be at least 8 characters').max(128),
-});
+export const resetPasswordSchema = z
+  .object({
+    token: z.string().min(1, 'Reset token is required'),
+    newPassword: z.string().min(8, 'Password must be at least 8 characters').max(128),
+    confirmPassword: z.string().min(1, 'Please confirm your password'),
+  })
+  .superRefine((data, ctx) => {
+    if (data.newPassword !== data.confirmPassword) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['confirmPassword'],
+        message: 'Passwords do not match',
+      });
+    }
+  })
+  .transform(({ confirmPassword: _stripped, ...rest }) => rest);
 
 export const createInviteSchema = z
   .object({
@@ -43,11 +72,22 @@ export const createInviteSchema = z
     }
   });
 
-export const acceptInviteSchema = z.object({
-  token: z.string().min(1, 'Invite token is required'),
-  name: z.string().trim().min(2, 'Name must be at least 2 characters').max(100),
-  password: z.string().min(8, 'Password must be at least 8 characters').max(128),
-});
+export const acceptInviteSchema = z
+  .object({
+    token: z.string().min(1, 'Invite token is required'),
+    name: z.string().trim().min(2, 'Name must be at least 2 characters').max(100),
+    password: z.string().min(8, 'Password must be at least 8 characters').max(128),
+    confirmPassword: z.string().min(1, 'Please confirm your password'),
+  })
+  .superRefine((data, ctx) => {
+    if (data.password !== data.confirmPassword) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['confirmPassword'],
+        message: 'Passwords do not match',
+      });
+    }
+  });
 
 export const listInvitesQuerySchema = z.object({
   propertyId: z.string().optional(),
@@ -57,6 +97,7 @@ export const listInvitesQuerySchema = z.object({
 });
 
 export type LoginInput = z.infer<typeof loginSchema>;
+export type RegisterInput = z.infer<typeof registerSchema>;
 export type GoogleAuthInput = z.infer<typeof googleAuthSchema>;
 export type ForgotPasswordInput = z.infer<typeof forgotPasswordSchema>;
 export type ResetPasswordInput = z.infer<typeof resetPasswordSchema>;

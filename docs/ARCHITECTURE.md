@@ -75,16 +75,16 @@ Every backend module follows `routes -> controller -> service -> model`:
 ## 3. Authentication & Security Flow
 
 ### 3.1 Session & CSRF
-1. On login (`POST /api/v1/auth/login`, `POST /api/v1/auth/google`, or `POST /api/v1/auth/accept-invite`), the API issues:
+1. On login or registration (`POST /api/v1/auth/login`, `POST /api/v1/auth/register`, `POST /api/v1/auth/google`, or `POST /api/v1/auth/accept-invite`), the API issues:
    - `access_token` (JWT, 15 min, `httpOnly`, `Secure` in prod, `SameSite=Lax`, `Path=/`).
    - `refresh_token` (JWT or opaque token hash stored on user/session, 7 days, `httpOnly`, `Secure` in prod, `SameSite=Lax`, `Path=/api/v1/auth`).
    - `csrf_token` (random 32-byte hex string, **non-httpOnly** so SPA JS can read it, `SameSite=Lax`, `Path=/`).
 2. Every mutating request (`POST`, `PUT`, `PATCH`, `DELETE`) from the SPA sends `X-CSRF-Token: <cookie value>` alongside `credentials: 'include'`.
-3. `csrfMiddleware` verifies `req.headers['x-csrf-token'] === req.cookies.csrf_token` using constant-time comparison (exempting only public unauthenticated endpoints like `/auth/login`, `/auth/google`, `/auth/accept-invite`, `/auth/forgot-password`, `/auth/reset-password` if no session cookie is present, or always requiring CSRF once a `csrf_token` cookie is issued).
-4. Auth routes (`/auth/login`, `/auth/google`, `/auth/forgot-password`, `/auth/reset-password`, `/auth/accept-invite`) are rate-limited (e.g., 10 requests / 15 min per IP).
+3. `csrfMiddleware` verifies `req.headers['x-csrf-token'] === req.cookies.csrf_token` using constant-time comparison (exempting only public unauthenticated endpoints like `/auth/login`, `/auth/register`, `/auth/google`, `/auth/accept-invite`, `/auth/forgot-password`, `/auth/reset-password` if no session cookie is present, or always requiring CSRF once a `csrf_token` cookie is issued).
+4. Auth routes (`/auth/login`, `/auth/register`, `/auth/google`, `/auth/forgot-password`, `/auth/reset-password`, `/auth/accept-invite`) are rate-limited (e.g., 10 requests / 15 min per IP).
 
-### 3.2 Invite-Only Onboarding
-- **Email/Password:** Manager creates an invite (`POST /api/v1/auth/invites`) with `{ email, role, propertyId, unitId? }`. API stores `SHA-256(token)` with 7-day expiry. User opens `/accept-invite?token=...`, sets `name` and `password` (hashed with `argon2`), and is activated.
+### 3.2 Registration and Invite Onboarding
+- **Email/Password:** Anyone may register as an unassigned `TENANT` with email and password (`POST /api/v1/auth/register`). The endpoint never accepts a role or property/unit assignment. A manager can later link a registered tenant by email to an active unit in a property they own (`POST /api/v1/users/link-tenant`). Managers and staff continue to use manager-issued, single-use invites (`POST /api/v1/auth/invites`); invite acceptance sets the invited role/property/unit.
 - **Google OAuth:** User clicks "Continue with Google" in the SPA (Google Identity Services). SPA sends the Google `idToken` to `POST /api/v1/auth/google`. API verifies the ID token with Google's public keys, checks `email_verified === true`, and:
   - If an active `User` exists for that email: links `googleId` (if not yet linked) and issues session cookies.
   - Else if a valid, unexpired `Invite` exists for that email: creates the `User` with the invite's `role`, `propertyId`, and `unitId`, marks the invite accepted, and issues session cookies.
@@ -139,6 +139,10 @@ Tenant SPA                    API (/api/v1)                   Cloudinary
 ---
 
 ## 6. UI & Responsiveness Strategy
+- The public `/` route renders a static welcome page for unauthenticated visitors. After auth
+  hydration, authenticated users see the role-aware dashboard at `/` and `/dashboard`; dashboard
+  and other application routes remain behind authentication and role guards. Login preserves a
+  valid internal return destination when a visitor opens a protected route directly.
 - **Tenant Portal:** Designed for **360px** mobile viewport first (bottom/compact navigation, single-column cards, large tap targets, 3-area structure: Maintenance, Amenities, Dashboard).
 - **Manager & Staff Views:** Responsive tablet/desktop layouts (triage table/board, side-by-side schedule & filters).
 - **Data States:** Every view implements explicit **Loading** (skeleton), **Empty** (clear CTA), **Error** (retry button), and **Success** states. Status badges always pair color with text/icon labels.

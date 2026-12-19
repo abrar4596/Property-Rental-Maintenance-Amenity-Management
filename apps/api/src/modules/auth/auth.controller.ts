@@ -8,6 +8,7 @@ import {
   type ListInvitesQuery,
   type LoginInput,
   type ResetPasswordInput,
+  type RegisterInput,
 } from '@property-ops/shared';
 import type { AuthenticatedRequest } from '../../middleware/auth.js';
 import { AppError } from '../../utils/AppError.js';
@@ -54,6 +55,16 @@ export function createAuthController(verifyGoogleToken?: authService.GoogleToken
       const tokens = await authService.loginWithPassword(email, password);
       setAuthCookies(res, tokens);
       res.status(200).json({ data: { user: tokens.user } });
+    } catch (err) {
+      next(err);
+    }
+  };
+
+  const register: RequestHandler = async (req, res, next) => {
+    try {
+      const tokens = await authService.registerAccount(req.body as RegisterInput);
+      setAuthCookies(res, tokens);
+      res.status(201).json({ data: { user: tokens.user } });
     } catch (err) {
       next(err);
     }
@@ -199,6 +210,7 @@ export function createAuthController(verifyGoogleToken?: authService.GoogleToken
 
   return {
     login,
+    register,
     google,
     refresh,
     logout,

@@ -5,6 +5,7 @@ import {
   ROLES,
   createInviteSchema,
   createUnitSchema,
+  linkTenantSchema,
   type PaginationMeta,
   type PropertyDto,
   type UnitDto,
@@ -25,6 +26,10 @@ export function PropertyDetailPage() {
   const [inviteUnitId, setInviteUnitId] = useState('');
   const [inviteError, setInviteError] = useState<string | null>(null);
   const [lastInviteUrl, setLastInviteUrl] = useState<string | null>(null);
+  const [tenantEmail, setTenantEmail] = useState('');
+  const [tenantUnitId, setTenantUnitId] = useState('');
+  const [linkTenantError, setLinkTenantError] = useState<string | null>(null);
+  const [linkedTenantMessage, setLinkedTenantMessage] = useState<string | null>(null);
 
   const propertyQuery = useQuery({
     queryKey: ['property', propertyId],
@@ -99,6 +104,26 @@ export function PropertyDetailPage() {
     },
   });
 
+  const linkTenantMutation = useMutation({
+    mutationFn: (payload: { email: string; propertyId: string; unitId: string }) =>
+      apiFetch('/users/link-tenant', {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      }),
+    onSuccess: () => {
+      setTenantEmail('');
+      setTenantUnitId('');
+      setLinkTenantError(null);
+      setLinkedTenantMessage('Tenant account linked to this property.');
+      void queryClient.invalidateQueries({ queryKey: ['users', propertyId] });
+      void queryClient.invalidateQueries({ queryKey: ['units', propertyId] });
+    },
+    onError: (err) => {
+      setLinkedTenantMessage(null);
+      setLinkTenantError(err instanceof ApiClientError ? err.message : 'Failed to link tenant');
+    },
+  });
+
   function handleAddUnit(e: FormEvent) {
     e.preventDefault();
     setUnitError(null);
@@ -130,6 +155,22 @@ export function PropertyDetailPage() {
       propertyId,
       unitId: parsed.data.unitId,
     });
+  }
+
+  function handleLinkTenant(e: FormEvent) {
+    e.preventDefault();
+    setLinkTenantError(null);
+    setLinkedTenantMessage(null);
+    const parsed = linkTenantSchema.safeParse({
+      email: tenantEmail,
+      propertyId,
+      unitId: tenantUnitId,
+    });
+    if (!parsed.success) {
+      setLinkTenantError(parsed.error.issues[0]?.message ?? 'Invalid tenant details');
+      return;
+    }
+    linkTenantMutation.mutate(parsed.data);
   }
 
   if (propertyQuery.isLoading) {
@@ -292,6 +333,70 @@ export function PropertyDetailPage() {
           </form>
         </section>
       </div>
+
+      <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+        <h2 className="text-base font-semibold text-slate-900">Link a registered tenant</h2>
+        <p className="mt-1 text-sm text-slate-600">
+          Enter the email used to register and select the tenant's unit.
+        </p>
+        {linkTenantError && (
+          <p role="alert" className="mt-2 text-sm text-red-600">
+            {linkTenantError}
+          </p>
+        )}
+        {linkedTenantMessage && (
+          <p role="status" className="mt-2 text-sm text-emerald-700">
+            {linkedTenantMessage}
+          </p>
+        )}
+        <form onSubmit={handleLinkTenant} className="mt-3 flex flex-wrap items-end gap-3">
+          <div className="min-w-52 flex-1">
+            <label
+              htmlFor="registered-tenant-email"
+              className="block text-xs font-medium text-slate-700"
+            >
+              Tenant email
+            </label>
+            <input
+              id="registered-tenant-email"
+              type="email"
+              required
+              value={tenantEmail}
+              onChange={(e) => setTenantEmail(e.target.value)}
+              className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+            />
+          </div>
+          <div className="min-w-40 flex-1">
+            <label
+              htmlFor="registered-tenant-unit"
+              className="block text-xs font-medium text-slate-700"
+            >
+              Unit
+            </label>
+            <select
+              id="registered-tenant-unit"
+              required
+              value={tenantUnitId}
+              onChange={(e) => setTenantUnitId(e.target.value)}
+              className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+            >
+              <option value="">Select unit...</option>
+              {units.map((unit) => (
+                <option key={unit.id} value={unit.id}>
+                  {unit.unitNumber}
+                </option>
+              ))}
+            </select>
+          </div>
+          <button
+            type="submit"
+            disabled={linkTenantMutation.isPending}
+            className="rounded-lg bg-slate-900 px-4 py-1.5 text-sm font-medium text-white disabled:opacity-50"
+          >
+            {linkTenantMutation.isPending ? 'Linking...' : 'Link tenant'}
+          </button>
+        </form>
+      </section>
 
       <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
         <h2 className="text-base font-semibold text-slate-900">Members ({users.length})</h2>

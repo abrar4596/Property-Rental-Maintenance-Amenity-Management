@@ -34,8 +34,8 @@ Use current stable versions and commit the lockfile. Ask before adding any depen
 ## Security rules
 - Enforce authorization on the server for every endpoint. Hiding a button is not security.
 - Check both role AND ownership: tenants see only their own tickets and bookings; staff see only tickets assigned to them; managers see only their own properties.
-- Users never choose their own role. Roles come from a manager invite or a seed script.
-- Google sign-in links to an account only by verified email, and only for invited users.
+- Users never choose their own role. Public email registration creates only `TENANT` accounts; privileged roles come from a manager invite or a seed script.
+- Google sign-in links existing accounts only by verified email; new Google identities require a manager invite.
 - Hash passwords with argon2 or bcrypt. Sessions use httpOnly, Secure cookies with CSRF protection.
 - Rate-limit auth routes. Validate all input. Restrict upload type and size.
 - Never commit secrets. Keep `.env.example` current. Never log passwords or tokens.

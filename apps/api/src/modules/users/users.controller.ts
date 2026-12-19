@@ -1,5 +1,5 @@
 import type { RequestHandler } from 'express';
-import type { ListUsersQuery, ReassignUnitInput } from '@property-ops/shared';
+import type { LinkTenantInput, ListUsersQuery, ReassignUnitInput } from '@property-ops/shared';
 import type { AuthenticatedRequest } from '../../middleware/auth.js';
 import * as usersService from './users.service.js';
 
@@ -40,6 +40,17 @@ export const reassignUnit: RequestHandler = async (req, res, next) => {
     const { unitId } = req.body as ReassignUnitInput;
     const updated = await usersService.reassignTenantUnit(user.id, String(req.params.id), unitId);
     res.status(200).json({ data: { user: updated } });
+  } catch (err) {
+    next(err);
+  }
+};
+
+export const linkTenant: RequestHandler = async (req, res, next) => {
+  try {
+    const { user } = req as AuthenticatedRequest;
+    const { email, propertyId, unitId } = req.body as LinkTenantInput;
+    const linked = await usersService.linkUnassignedTenant(user.id, email, propertyId, unitId);
+    res.status(200).json({ data: { user: linked } });
   } catch (err) {
     next(err);
   }

@@ -7,6 +7,7 @@ import {
   googleAuthSchema,
   listInvitesQuerySchema,
   loginSchema,
+  registerSchema,
   resetPasswordSchema,
 } from '@property-ops/shared';
 import { requireAuth, requireRole } from '../../middleware/auth.js';
@@ -20,6 +21,7 @@ export function createAuthRouter(verifyGoogleToken?: GoogleTokenVerifier): Route
   const controller = createAuthController(verifyGoogleToken);
 
   router.post('/login', authRateLimiter, validateBody(loginSchema), controller.login);
+  router.post('/register', authRateLimiter, validateBody(registerSchema), controller.register);
   router.post('/google', authRateLimiter, validateBody(googleAuthSchema), controller.google);
   router.post('/refresh', controller.refresh);
   router.post('/logout', requireAuth, controller.logout);

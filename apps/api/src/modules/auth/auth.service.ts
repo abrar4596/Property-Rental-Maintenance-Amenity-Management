@@ -9,6 +9,7 @@ import {
   type CreateInviteInput,
   type ListInvitesQuery,
   type PaginationMeta,
+  type RegisterInput,
   type UserDto,
 } from '@property-ops/shared';
 import { getEnv } from '../../config/env.js';
@@ -43,10 +44,31 @@ export const defaultGoogleVerifier: GoogleTokenVerifier = async (idToken: string
       'Google OAuth is not configured on this server',
     );
   }
-  const ticket = await googleClient.verifyIdToken({
-    idToken,
-    audience: env.GOOGLE_CLIENT_ID,
-  });
+  let ticket;
+  try {
+    ticket = await googleClient.verifyIdToken({
+      idToken,
+      audience: env.GOOGLE_CLIENT_ID,
+    });
+  } catch (error) {
+    const providerUnavailable = error instanceof Error && error.name === 'GaxiosError';
+    logger.warn(
+      {
+        failure: providerUnavailable ? 'provider_unavailable' : 'invalid_token',
+        errorName: error instanceof Error ? error.name : 'UnknownError',
+      },
+      'Google ID token verification failed',
+    );
+    if (providerUnavailable) {
+      throw new AppError(
+        503,
+        ERROR_CODES.SERVICE_UNAVAILABLE,
+        'Google sign-in is temporarily unavailable',
+      );
+    }
+    throw new AppError(401, ERROR_CODES.UNAUTHORIZED, 'Invalid or expired Google ID token');
+  }
+
   const payload = ticket.getPayload();
   if (!payload || !payload.email) {
     throw new AppError(401, ERROR_CODES.UNAUTHORIZED, 'Invalid Google token');
@@ -118,28 +140,110 @@ export async function loginWithPassword(
   return issueSessionForUser(user);
 }
 
+function isDuplicateKeyError(error: unknown): boolean {
+  return typeof error === 'object' && error !== null && 'code' in error && error.code === 11000;
+}
+
+export async function registerAccount(input: RegisterInput): Promise<AuthSessionTokens> {
+  const email = input.email.toLowerCase().trim();
+  const invite = input.token
+    ? await InviteModel.findOne({
+        tokenHash: hashToken(input.token),
+        status: 'PENDING',
+        expiresAt: { $gt: new Date() },
+      })
+    : null;
+
+  if (input.token && !invite) {
+    throw new AppError(400, ERROR_CODES.VALIDATION_ERROR, 'Invite is invalid or expired');
+  }
+  if (invite && invite.email !== email) {
+    throw new AppError(400, ERROR_CODES.VALIDATION_ERROR, 'Email does not match the invitation');
+  }
+
+  if (await usersService.findByEmail(email)) {
+    throw new AppError(409, ERROR_CODES.CONFLICT, 'An account with this email already exists');
+  }
+
+  const localPart = email.split('@')[0] ?? '';
+  const name = localPart.length >= 2 ? localPart : 'Tenant User';
+  const passwordHash = await argon2.hash(input.password);
+  let user: UserDocument;
+  try {
+    user = await usersService.createUserFromInvite({
+      email,
+      name,
+      role: invite?.role ?? ROLES.TENANT,
+      passwordHash,
+      propertyId: invite?.propertyId?.toString(),
+      unitId: invite?.unitId?.toString(),
+    });
+  } catch (error) {
+    if (isDuplicateKeyError(error)) {
+      throw new AppError(409, ERROR_CODES.CONFLICT, 'An account with this email already exists');
+    }
+    throw error;
+  }
+
+  if (invite) {
+    invite.status = 'ACCEPTED';
+    invite.acceptedAt = new Date();
+    await invite.save();
+  }
+
+  return issueSessionForUser(user);
+}
+
 export async function loginWithGoogle(
   idToken: string,
   verifyGoogleToken: GoogleTokenVerifier = defaultGoogleVerifier,
 ): Promise<AuthSessionTokens> {
-  const payload = await verifyGoogleToken(idToken);
+  let payload: GoogleUserPayload;
+  try {
+    payload = await verifyGoogleToken(idToken);
+  } catch (error) {
+    if (error instanceof AppError) {
+      throw error;
+    }
+    logger.warn(
+      { errorName: error instanceof Error ? error.name : 'UnknownError' },
+      'Google ID token verifier failed',
+    );
+    throw new AppError(401, ERROR_CODES.UNAUTHORIZED, 'Invalid or expired Google ID token');
+  }
+
   if (!payload.emailVerified) {
     throw new AppError(403, ERROR_CODES.FORBIDDEN, 'Google email must be verified');
   }
 
+  // 1. Look up by googleId first — handles the case where the user's Google email
+  //    has changed since they last signed in (Google sub is stable; email is not).
+  const byGoogleId = await usersService.findByGoogleId(payload.sub);
+  if (byGoogleId) {
+    if (!byGoogleId.isActive) {
+      throw new AppError(403, ERROR_CODES.FORBIDDEN, 'Account is deactivated');
+    }
+    // Keep email in sync if it changed on the Google account.
+    if (byGoogleId.email !== payload.email) {
+      byGoogleId.email = payload.email;
+      await byGoogleId.save();
+    }
+    return issueSessionForUser(byGoogleId);
+  }
+
+  // 2. Look up by email — existing password-based account being linked for the first time.
   const existingUser = await usersService.findByEmail(payload.email);
   if (existingUser) {
     if (!existingUser.isActive) {
       throw new AppError(403, ERROR_CODES.FORBIDDEN, 'Account is deactivated');
     }
-    if (!existingUser.googleId) {
-      existingUser.googleId = payload.sub;
-      await existingUser.save();
-    }
+    // Link the Google identity to the existing account (one-time).
+    existingUser.googleId = payload.sub;
+    await existingUser.save();
     return issueSessionForUser(existingUser);
   }
 
-  // Invited-only onboarding via Google
+  // 3. Invited-only onboarding via Google — no existing account found.
   const invite = await InviteModel.findOne({
     email: payload.email.toLowerCase(),
     status: 'PENDING',
@@ -154,14 +258,32 @@ export async function loginWithGoogle(
     );
   }
 
-  const newUser = await usersService.createUserFromInvite({
-    email: invite.email,
-    name: payload.name?.trim() || invite.email.split('@')[0] || 'User',
-    role: invite.role,
-    googleId: payload.sub,
-    propertyId: invite.propertyId?.toString(),
-    unitId: invite.unitId?.toString(),
-  });
+  let newUser;
+  try {
+    newUser = await usersService.createUserFromInvite({
+      email: invite.email,
+      name: payload.name?.trim() || invite.email.split('@')[0] || 'User',
+      role: invite.role,
+      googleId: payload.sub,
+      propertyId: invite.propertyId?.toString(),
+      unitId: invite.unitId?.toString(),
+    });
+  } catch (err) {
+    // Two concurrent sign-in requests raced to provision the same account.
+    // The second writer hits the unique email/googleId index — surface as 409 not 500.
+    if (
+      err instanceof Error &&
+      'code' in err &&
+      (err as unknown as { code: number }).code === 11000
+    ) {
+      throw new AppError(
+        409,
+        ERROR_CODES.CONFLICT,
+        'Account provisioning conflict — please try signing in again',
+      );
+    }
+    throw err;
+  }
 
   invite.status = 'ACCEPTED';
   invite.acceptedAt = new Date();

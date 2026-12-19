@@ -50,6 +50,7 @@ All `GET` list endpoints accept `?page=1&limit=20` (`page >= 1`, `1 <= limit <= 
 | Method & Path | Roles | Request Body / Query | Response (`200`/`201`) |
 |---|---|---|---|
 | `POST /auth/login` | Public (rate-limited) | `{ email, password }` | `{ data: { user } }` + sets cookies |
+| `POST /auth/register` | Public (rate-limited) | `{ email, password, confirmPassword, token? }` | `201` `{ data: { user } }` + sets cookies; without `token`, creates an unassigned `TENANT`; with `token`, accepts the matching valid invite |
 | `POST /auth/google` | Public (rate-limited) | `{ idToken }` | `{ data: { user } }` + sets cookies (`403` if uninvited) |
 | `POST /auth/refresh` | Cookie | *(refresh_token cookie)* | `{ data: { user } }` + rotates cookies |
 | `POST /auth/logout` | Authenticated | — | `{ data: { ok: true } }` + clears cookies |
@@ -57,7 +58,7 @@ All `GET` list endpoints accept `?page=1&limit=20` (`page >= 1`, `1 <= limit <= 
 | `POST /auth/forgot-password` | Public (rate-limited) | `{ email }` | `{ data: { ok: true } }` (always 200 to prevent enumeration) |
 | `POST /auth/reset-password` | Public (rate-limited) | `{ token, newPassword }` | `{ data: { ok: true } }` |
 | `GET /auth/invites/verify` | Public | `?token=...` | `{ data: { email, role, propertyName, unitNumber? } }` |
-| `POST /auth/accept-invite` | Public (rate-limited) | `{ token, name, password }` | `{ data: { user } }` + sets cookies |
+| `POST /auth/accept-invite` | Public (rate-limited) | `{ token, name, password, confirmPassword }` | `{ data: { user } }` + sets cookies |
 | `POST /auth/invites` | `MANAGER` | `{ email, role, propertyId?, unitId? }` | `201` `{ data: { invite, inviteUrl } }` (ownership: manager owns `propertyId`) |
 | `GET /auth/invites` | `MANAGER` | `?propertyId=...&status=PENDING&page=1&limit=20` | Paginated invites for manager's properties |
 | `DELETE /auth/invites/:id` | `MANAGER` | — | `{ data: { ok: true } }` (revokes pending invite) |
@@ -69,6 +70,7 @@ All `GET` list endpoints accept `?page=1&limit=20` (`page >= 1`, `1 <= limit <= 
 | Method & Path | Roles | Request Body / Query | Response / Ownership |
 |---|---|---|---|
 | `GET /users` | `MANAGER` | `?propertyId=...&role=TENANT\|STAFF&isActive=true&page=1&limit=20` | Paginated users belonging to manager's properties |
+| `POST /users/link-tenant` | `MANAGER` | `{ email, propertyId, unitId }` | `{ data: { user } }`; links an active unassigned `TENANT` to a unit in a property the manager owns |
 | `PATCH /users/:id/deactivate` | `MANAGER` | — | `{ data: { user } }` (cannot deactivate self; must belong to manager's property) |
 | `PATCH /users/:id/reactivate` | `MANAGER` | — | `{ data: { user } }` |
 | `PATCH /users/:id/unit` | `MANAGER` | `{ unitId }` | `{ data: { user } }` (reassigns `TENANT` to another unit in same property) |

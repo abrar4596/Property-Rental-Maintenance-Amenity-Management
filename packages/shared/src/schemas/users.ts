@@ -16,6 +16,12 @@ export const reassignUnitSchema = z.object({
   unitId: z.string().min(1, 'unitId is required'),
 });
 
+export const linkTenantSchema = z.object({
+  email: z.string().trim().email('Valid email is required').toLowerCase(),
+  propertyId: z.string().min(1, 'propertyId is required'),
+  unitId: z.string().min(1, 'unitId is required'),
+});
+
 export interface UserDto {
   id: string;
   email: string;
@@ -29,3 +35,4 @@ export interface UserDto {
 
 export type ListUsersQuery = z.infer<typeof listUsersQuerySchema>;
 export type ReassignUnitInput = z.infer<typeof reassignUnitSchema>;
+export type LinkTenantInput = z.infer<typeof linkTenantSchema>;

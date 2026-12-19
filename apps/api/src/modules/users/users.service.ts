@@ -37,7 +37,13 @@ export async function getOccupiedUnitIds(propertyId: string): Promise<Set<string
 }
 
 export async function findByEmail(email: string): Promise<UserDocument | null> {
-  return UserModel.findOne({ email: email.toLowerCase().trim() });
+  // Explicitly select passwordHash so the field is always returned regardless of any
+  // future schema-level `select: false` added during hardening.
+  return UserModel.findOne({ email: email.toLowerCase().trim() }).select('+passwordHash');
+}
+
+export async function findByGoogleId(googleId: string): Promise<UserDocument | null> {
+  return UserModel.findOne({ googleId });
 }
 
 export async function findById(userId: string): Promise<UserDocument | null> {
@@ -139,5 +145,45 @@ export async function reassignTenantUnit(
   }
   user.unitId = unit._id;
   await user.save();
+  return toUserDto(user);
+}
+
+export async function linkUnassignedTenant(
+  managerId: string,
+  email: string,
+  propertyId: string,
+  unitId: string,
+): Promise<UserDto> {
+  await propertiesService.assertManagerOwnsProperty(propertyId, managerId);
+  const unit = await propertiesService.assertUnitInProperty(unitId, propertyId);
+  if (!unit.isActive) {
+    throw new AppError(400, ERROR_CODES.VALIDATION_ERROR, 'Cannot assign tenant to inactive unit');
+  }
+
+  const user = await UserModel.findOneAndUpdate(
+    {
+      email: email.toLowerCase().trim(),
+      role: ROLES.TENANT,
+      isActive: true,
+      propertyId: null,
+      unitId: null,
+    },
+    {
+      $set: {
+        propertyId: unit.propertyId,
+        unitId: unit._id,
+      },
+    },
+    { new: true, runValidators: true },
+  );
+
+  if (!user) {
+    throw new AppError(
+      404,
+      ERROR_CODES.NOT_FOUND,
+      'No active unassigned tenant account was found for this email',
+    );
+  }
+
   return toUserDto(user);
 }

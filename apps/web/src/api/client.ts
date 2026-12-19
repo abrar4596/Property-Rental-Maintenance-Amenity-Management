@@ -1,6 +1,8 @@
 import type { ApiErrorResponse } from '@property-ops/shared';
 
-const API_BASE = import.meta.env.VITE_API_URL ?? 'http://localhost:4000/api/v1';
+// Same-origin by default so the Vite dev proxy (see vite.config.ts) handles `/api` and no
+// cross-origin/CORS round-trip is required. Otherwise VITE_API_URL is the full API base URL.
+const API_BASE = import.meta.env.VITE_API_URL?.trim() || '/api/v1';
 
 export class ApiClientError extends Error {
   public readonly status: number;
@@ -13,6 +15,16 @@ export class ApiClientError extends Error {
     this.status = status;
     this.code = code;
     this.details = details;
+  }
+}
+
+// Thrown only when `fetch` itself rejects (offline, DNS failure, blocked CORS preflight, API down).
+// Keeping this separate from ApiClientError means a real HTTP 4xx/5xx response can never be
+// mistaken for a connection outage.
+export class ApiNetworkError extends Error {
+  constructor() {
+    super('Network request failed');
+    this.name = 'ApiNetworkError';
   }
 }
 
@@ -36,19 +48,26 @@ async function rawRequest<T>(path: string, init: RequestInit = {}): Promise<T> {
     }
   }
 
-  const res = await fetch(`${API_BASE}${path}`, {
-    ...init,
-    method,
-    headers,
-    credentials: 'include',
-  });
+  let res: Response;
+  try {
+    res = await fetch(`${API_BASE}${path}`, {
+      ...init,
+      method,
+      headers,
+      credentials: 'include',
+    });
+  } catch {
+    // `fetch` rejects only for transport-level failures (offline, DNS, blocked CORS, server down),
+    // so this is the one place a connection error is produced.
+    throw new ApiNetworkError();
+  }
 
   if (!res.ok) {
     let payload: ApiErrorResponse | null = null;
     try {
       payload = (await res.json()) as ApiErrorResponse;
     } catch {
-      // Ignore JSON parse failure on non-JSON error
+      // Ignore JSON parse failure on non-JSON error; the HTTP status is still authoritative.
     }
     throw new ApiClientError(
       res.status,
@@ -58,7 +77,12 @@ async function rawRequest<T>(path: string, init: RequestInit = {}): Promise<T> {
     );
   }
 
-  return (await res.json()) as T;
+  try {
+    return (await res.json()) as T;
+  } catch {
+    // A malformed success body must not surface as a raw parse error.
+    throw new ApiClientError(res.status, 'INVALID_RESPONSE', `Unexpected response (${res.status})`);
+  }
 }
 
 let refreshPromise: Promise<void> | null = null;
@@ -71,6 +95,7 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
       err instanceof ApiClientError &&
       err.status === 401 &&
       !path.startsWith('/auth/login') &&
+      !path.startsWith('/auth/register') &&
       !path.startsWith('/auth/refresh') &&
       !path.startsWith('/auth/google')
     ) {
