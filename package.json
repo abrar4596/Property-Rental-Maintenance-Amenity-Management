@@ -9,6 +9,7 @@
   "scripts": {
     "dev": "pnpm --parallel --stream dev",
     "build": "pnpm -r build",
+    "build:api": "pnpm --filter @property-ops/api... build",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

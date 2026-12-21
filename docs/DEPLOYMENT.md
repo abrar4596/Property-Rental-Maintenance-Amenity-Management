@@ -204,10 +204,10 @@ Set the Vercel project's **Root Directory** to the repository root (`.` or leave
 
 ### Render Backend
 
-For a Render Node service with `NODE_ENV=production`, use this build command to keep TypeScript and type declarations available during compilation while avoiding the test-only MongoDB binary download:
+For a Render Node service with `NODE_ENV=production`, use this backend-only build command so Render builds `@property-ops/api` and its `@property-ops/shared` dependency, but does not typecheck/build `apps/web`. `pnpm build` remains the full-workspace build for local development and CI. The install flag keeps TypeScript and type declarations available during compilation:
 
 ```bash
-MONGOMS_DISABLE_POSTINSTALL=1 pnpm install --frozen-lockfile --prod=false && pnpm --filter @property-ops/api... build
+MONGOMS_DISABLE_POSTINSTALL=1 pnpm install --frozen-lockfile --prod=false && pnpm build:api
 ```
 
 `MONGOMS_DISABLE_POSTINSTALL=1` skips the `mongodb-memory-server` postinstall download; it does not change application runtime behavior or local/CI test execution.
