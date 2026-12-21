@@ -1,0 +1,5 @@
+{
+  "installCommand": "pnpm install --frozen-lockfile --filter @property-ops/web... --filter property-ops-platform --prod=false",
+  "buildCommand": "pnpm --filter @property-ops/web... build",
+  "outputDirectory": "apps/web/dist"
+}

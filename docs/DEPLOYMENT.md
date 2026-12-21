@@ -196,6 +196,30 @@ Set all variables from `.env.example` in your production secret manager:
    - API: `node apps/api/dist/server.js` (health probe: `GET /api/v1/health` -> `200 { data: { status: "ok", db: "connected" } }`)
    - Web: serve `apps/web/dist` via CDN/Nginx with SPA fallback to `index.html`.
 
+### Vercel Frontend
+
+The root `vercel.json` config builds only `@property-ops/web` and its workspace dependency, `@property-ops/shared`, then publishes `apps/web/dist`. Its filtered install also includes the workspace root for build tooling while excluding `apps/api` and its test-only `mongodb-memory-server` dependency.
+
+Set the Vercel project's **Root Directory** to the repository root (`.` or leave it blank). Do not set it to `apps/web`: the config's build and output paths are relative to the repository root. Deploy the API separately and set the frontend's `VITE_API_URL` to that API's `/api/v1` base URL when it is on another origin.
+
+### Render Backend
+
+For a Render Node service with `NODE_ENV=production`, use this build command to keep TypeScript and type declarations available during compilation while avoiding the test-only MongoDB binary download:
+
+```bash
+MONGOMS_DISABLE_POSTINSTALL=1 pnpm install --frozen-lockfile --prod=false && pnpm --filter @property-ops/api... build
+```
+
+`MONGOMS_DISABLE_POSTINSTALL=1` skips the `mongodb-memory-server` postinstall download; it does not change application runtime behavior or local/CI test execution.
+
+Set the start command to:
+
+```bash
+pnpm --filter @property-ops/api start
+```
+
+The API `start` script runs `node dist/server.js`; it does not require `tsx` or Vitest at runtime. The shared package production build uses `tsconfig.build.json`, which excludes test files that import Vitest, while its `typecheck` and `test` scripts still use the normal `tsconfig.json`.
+
 ---
 
 ## 4. Backup & Restore Drill (MongoDB)
