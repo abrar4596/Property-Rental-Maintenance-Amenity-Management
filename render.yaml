@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: property-ops-api
+    runtime: node
+    plan: free
+    buildCommand: MONGOMS_DISABLE_POSTINSTALL=1 pnpm install --frozen-lockfile --prod=false && pnpm build:api
+    startCommand: pnpm --filter @property-ops/api start
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: NODE_ENV
+        value: production
