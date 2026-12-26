@@ -118,6 +118,16 @@ export function LoginPage() {
   // Combined busy state: disable every interactive element while either sign-in is in flight.
   const busy = submitting || googleLoading;
 
+  function handleBack() {
+    if (busy) return;
+    const historyState = window.history.state as { idx?: number } | null;
+    if (typeof historyState?.idx === 'number' && historyState.idx > 0) {
+      navigate(-1);
+      return;
+    }
+    navigate('/');
+  }
+
   useEffect(() => {
     if (!googleClientId || !googleBtnRef.current) return;
 
@@ -235,216 +245,245 @@ export function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4 py-8">
-      <div className="w-full max-w-sm rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-        <h1 className="text-xl font-semibold text-slate-900">Sign in to Property Ops</h1>
-        <p className="mt-1 text-sm text-slate-600">Resident and operations portal.</p>
+    <div className="flex min-h-screen flex-col justify-center bg-zinc-950 px-4 py-8 text-zinc-100">
+      <div className="mx-auto w-full max-w-sm">
+        <div className="mb-4 flex items-center justify-between">
+          <Link to="/" className="text-sm font-semibold tracking-tight text-zinc-50">
+            Nivas Operations
+          </Link>
+          <span className="text-[11px] font-mono uppercase tracking-wider text-zinc-500">
+            PORTAL ACCESS
+          </span>
+        </div>
 
-        {error && (
-          <div
-            role="alert"
-            className="mt-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700"
+        <div className="reveal-up rounded-xl border border-zinc-800 bg-zinc-900/90 p-6">
+          <div className="mb-4 flex items-center justify-between">
+            <button
+              type="button"
+              aria-label="Go back"
+              disabled={busy}
+              onClick={handleBack}
+              className="inline-flex items-center gap-1.5 rounded-md border border-zinc-800 bg-zinc-950 px-2.5 py-1 text-xs font-medium text-zinc-300 transition-colors hover:border-zinc-600 hover:text-zinc-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300 disabled:opacity-50"
+            >
+              <ArrowLeftIcon aria-hidden="true" />
+              <span>Back</span>
+            </button>
+          </div>
+          <h1 className="text-xl font-semibold text-zinc-50 [text-wrap:balance]">
+            Sign in to Nivas Operations
+          </h1>
+          <p className="mt-1 text-sm text-zinc-400">Resident and operations portal.</p>
+
+          {error && (
+            <div
+              role="alert"
+              className="mt-4 rounded-lg border border-red-900/70 bg-red-950/60 px-3 py-2 text-sm text-red-200"
+            >
+              {error}
+            </div>
+          )}
+
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => {
+              setMode((current) => (current === 'sign-in' ? 'register' : 'sign-in'));
+              setError(null);
+            }}
+            className="mt-4 text-sm font-medium text-amber-300 underline underline-offset-4 hover:text-amber-200 disabled:opacity-50"
           >
-            {error}
-          </div>
-        )}
+            {mode === 'sign-in' ? 'Create your account' : 'Back to sign in'}
+          </button>
 
-        <button
-          type="button"
-          disabled={busy}
-          onClick={() => {
-            setMode((current) => (current === 'sign-in' ? 'register' : 'sign-in'));
-            setError(null);
-          }}
-          className="mt-4 text-sm font-medium text-slate-700 underline disabled:opacity-50"
-        >
-          {mode === 'sign-in' ? 'Create your account' : 'Back to sign in'}
-        </button>
-
-        {mode === 'sign-in' ? (
-          <form onSubmit={handleSubmit} className="mt-5 space-y-4">
-            <div>
-              <label htmlFor="email" className="block text-sm font-medium text-slate-700">
-                Email
-              </label>
-              <input
-                id="email"
-                type="email"
-                autoComplete="email"
-                required
-                disabled={busy}
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-900 disabled:opacity-50"
-              />
-            </div>
-
-            <div>
-              <div className="flex items-center justify-between">
-                <label htmlFor="password" className="block text-sm font-medium text-slate-700">
-                  Password
+          {mode === 'sign-in' ? (
+            <form onSubmit={handleSubmit} className="mt-5 space-y-4">
+              <div>
+                <label htmlFor="email" className="block text-sm font-medium text-zinc-200">
+                  Email
                 </label>
-                <Link
-                  to="/forgot-password"
-                  className="text-xs font-medium text-slate-600 underline"
-                >
-                  Forgot password?
-                </Link>
-              </div>
-              <div className="relative mt-1">
                 <input
-                  id="password"
-                  type={showPassword ? 'text' : 'password'}
-                  autoComplete="current-password"
+                  id="email"
+                  type="email"
+                  autoComplete="email"
                   required
                   disabled={busy}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="block w-full rounded-lg border border-slate-300 py-2 pl-3 pr-10 text-sm focus:border-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-900 disabled:opacity-50"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="mt-1 block w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-500 focus:border-amber-300 focus:outline-none focus:ring-1 focus:ring-amber-300 disabled:opacity-50"
                 />
-                <button
-                  type="button"
-                  aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  aria-pressed={showPassword}
-                  aria-controls="password"
-                  disabled={busy}
-                  onClick={() => setShowPassword((v) => !v)}
-                  className="absolute inset-y-0 right-0 flex items-center px-3 text-slate-500 hover:text-slate-700 focus:outline-none focus:ring-1 focus:ring-inset focus:ring-slate-900 rounded-r-lg disabled:opacity-50"
-                >
-                  {showPassword ? (
-                    <EyeOffIcon aria-hidden="true" />
-                  ) : (
-                    <EyeIcon aria-hidden="true" />
-                  )}
-                </button>
               </div>
-            </div>
 
-            <button
-              type="submit"
-              disabled={busy}
-              className="w-full rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-medium text-white hover:bg-slate-800 disabled:opacity-50"
-            >
-              {submitting ? 'Signing in...' : 'Sign in'}
-            </button>
-          </form>
-        ) : (
-          <form onSubmit={handleRegistration} className="mt-5 space-y-4">
-            <h2 className="text-base font-semibold text-slate-900">Create your account</h2>
-            <div>
-              <label htmlFor="email" className="block text-sm font-medium text-slate-700">
-                Email
-              </label>
-              <input
-                id="email"
-                type="email"
-                autoComplete="email"
-                required
+              <div>
+                <div className="flex items-center justify-between">
+                  <label htmlFor="password" className="block text-sm font-medium text-zinc-200">
+                    Password
+                  </label>
+                  <Link
+                    to="/forgot-password"
+                    className="text-xs font-medium text-zinc-400 underline hover:text-zinc-200"
+                  >
+                    Forgot password?
+                  </Link>
+                </div>
+                <div className="relative mt-1">
+                  <input
+                    id="password"
+                    type={showPassword ? 'text' : 'password'}
+                    autoComplete="current-password"
+                    required
+                    disabled={busy}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    className="block w-full rounded-lg border border-zinc-700 bg-zinc-950 py-2 pl-3 pr-10 text-sm text-zinc-100 placeholder:text-zinc-500 focus:border-amber-300 focus:outline-none focus:ring-1 focus:ring-amber-300 disabled:opacity-50"
+                  />
+                  <button
+                    type="button"
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    aria-pressed={showPassword}
+                    aria-controls="password"
+                    disabled={busy}
+                    onClick={() => setShowPassword((v) => !v)}
+                    className="absolute inset-y-0 right-0 flex items-center rounded-r-lg px-3 text-zinc-400 hover:text-zinc-200 focus:outline-none focus:ring-1 focus:ring-inset focus:ring-amber-300 disabled:opacity-50"
+                  >
+                    {showPassword ? (
+                      <EyeOffIcon aria-hidden="true" />
+                    ) : (
+                      <EyeIcon aria-hidden="true" />
+                    )}
+                  </button>
+                </div>
+              </div>
+
+              <button
+                type="submit"
                 disabled={busy}
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-900 disabled:opacity-50"
-              />
-            </div>
-            <div>
-              <label htmlFor="password" className="block text-sm font-medium text-slate-700">
-                Create password
-              </label>
-              <div className="relative mt-1">
+                className="w-full rounded-lg bg-amber-300 px-4 py-2.5 text-sm font-semibold text-zinc-950 transition-colors hover:bg-amber-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300 disabled:opacity-50"
+              >
+                {submitting ? 'Signing in...' : 'Sign in'}
+              </button>
+            </form>
+          ) : (
+            <form onSubmit={handleRegistration} className="mt-5 space-y-4">
+              <h2 className="text-base font-semibold text-zinc-50">Create your account</h2>
+              <div>
+                <label htmlFor="email" className="block text-sm font-medium text-zinc-200">
+                  Email
+                </label>
                 <input
-                  id="password"
-                  type={showPassword ? 'text' : 'password'}
-                  autoComplete="new-password"
-                  minLength={8}
+                  id="email"
+                  type="email"
+                  autoComplete="email"
                   required
                   disabled={busy}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="block w-full rounded-lg border border-slate-300 py-2 pl-3 pr-10 text-sm focus:border-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-900 disabled:opacity-50"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="mt-1 block w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-500 focus:border-amber-300 focus:outline-none focus:ring-1 focus:ring-amber-300 disabled:opacity-50"
                 />
-                <button
-                  type="button"
-                  aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  aria-pressed={showPassword}
-                  aria-controls="password"
-                  disabled={busy}
-                  onClick={() => setShowPassword((v) => !v)}
-                  className="absolute inset-y-0 right-0 flex items-center px-3 text-slate-500 hover:text-slate-700 focus:outline-none focus:ring-1 focus:ring-inset focus:ring-slate-900 rounded-r-lg disabled:opacity-50"
-                >
-                  {showPassword ? (
-                    <EyeOffIcon aria-hidden="true" />
-                  ) : (
-                    <EyeIcon aria-hidden="true" />
-                  )}
-                </button>
               </div>
-            </div>
-            <div>
-              <label htmlFor="confirmPassword" className="block text-sm font-medium text-slate-700">
-                Confirm password
-              </label>
-              <div className="relative mt-1">
-                <input
-                  id="confirmPassword"
-                  type={showConfirmPassword ? 'text' : 'password'}
-                  autoComplete="new-password"
-                  minLength={8}
-                  required
-                  disabled={busy}
-                  value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
-                  className="block w-full rounded-lg border border-slate-300 py-2 pl-3 pr-10 text-sm focus:border-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-900 disabled:opacity-50"
-                />
-                <button
-                  type="button"
-                  aria-label={
-                    showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'
-                  }
-                  aria-pressed={showConfirmPassword}
-                  aria-controls="confirmPassword"
-                  disabled={busy}
-                  onClick={() => setShowConfirmPassword((v) => !v)}
-                  className="absolute inset-y-0 right-0 flex items-center px-3 text-slate-500 hover:text-slate-700 focus:outline-none focus:ring-1 focus:ring-inset focus:ring-slate-900 rounded-r-lg disabled:opacity-50"
-                >
-                  {showConfirmPassword ? (
-                    <EyeOffIcon aria-hidden="true" />
-                  ) : (
-                    <EyeIcon aria-hidden="true" />
-                  )}
-                </button>
+              <div>
+                <label htmlFor="password" className="block text-sm font-medium text-zinc-200">
+                  Create password
+                </label>
+                <div className="relative mt-1">
+                  <input
+                    id="password"
+                    type={showPassword ? 'text' : 'password'}
+                    autoComplete="new-password"
+                    minLength={8}
+                    required
+                    disabled={busy}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    className="block w-full rounded-lg border border-zinc-700 bg-zinc-950 py-2 pl-3 pr-10 text-sm text-zinc-100 placeholder:text-zinc-500 focus:border-amber-300 focus:outline-none focus:ring-1 focus:ring-amber-300 disabled:opacity-50"
+                  />
+                  <button
+                    type="button"
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    aria-pressed={showPassword}
+                    aria-controls="password"
+                    disabled={busy}
+                    onClick={() => setShowPassword((v) => !v)}
+                    className="absolute inset-y-0 right-0 flex items-center rounded-r-lg px-3 text-zinc-400 hover:text-zinc-200 focus:outline-none focus:ring-1 focus:ring-inset focus:ring-amber-300 disabled:opacity-50"
+                  >
+                    {showPassword ? (
+                      <EyeOffIcon aria-hidden="true" />
+                    ) : (
+                      <EyeIcon aria-hidden="true" />
+                    )}
+                  </button>
+                </div>
               </div>
-            </div>
-            <button
-              type="submit"
-              disabled={busy}
-              className="w-full rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-medium text-white hover:bg-slate-800 disabled:opacity-50"
-            >
-              {submitting ? 'Creating account...' : 'Create account'}
-            </button>
-            <p className="text-xs text-slate-500">
-              New accounts start as tenants. Your property manager can link your account to a unit.
-            </p>
-          </form>
-        )}
+              <div>
+                <label
+                  htmlFor="confirmPassword"
+                  className="block text-sm font-medium text-zinc-200"
+                >
+                  Confirm password
+                </label>
+                <div className="relative mt-1">
+                  <input
+                    id="confirmPassword"
+                    type={showConfirmPassword ? 'text' : 'password'}
+                    autoComplete="new-password"
+                    minLength={8}
+                    required
+                    disabled={busy}
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    className="block w-full rounded-lg border border-zinc-700 bg-zinc-950 py-2 pl-3 pr-10 text-sm text-zinc-100 placeholder:text-zinc-500 focus:border-amber-300 focus:outline-none focus:ring-1 focus:ring-amber-300 disabled:opacity-50"
+                  />
+                  <button
+                    type="button"
+                    aria-label={
+                      showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'
+                    }
+                    aria-pressed={showConfirmPassword}
+                    aria-controls="confirmPassword"
+                    disabled={busy}
+                    onClick={() => setShowConfirmPassword((v) => !v)}
+                    className="absolute inset-y-0 right-0 flex items-center rounded-r-lg px-3 text-zinc-400 hover:text-zinc-200 focus:outline-none focus:ring-1 focus:ring-inset focus:ring-amber-300 disabled:opacity-50"
+                  >
+                    {showConfirmPassword ? (
+                      <EyeOffIcon aria-hidden="true" />
+                    ) : (
+                      <EyeIcon aria-hidden="true" />
+                    )}
+                  </button>
+                </div>
+              </div>
+              <button
+                type="submit"
+                disabled={busy}
+                className="w-full rounded-lg bg-amber-300 px-4 py-2.5 text-sm font-semibold text-zinc-950 transition-colors hover:bg-amber-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300 disabled:opacity-50"
+              >
+                {submitting ? 'Creating account...' : 'Create account'}
+              </button>
+              <p className="text-xs text-zinc-400">
+                New accounts start as tenants. Your property manager can link your account to a
+                unit.
+              </p>
+            </form>
+          )}
 
-        {mode === 'sign-in' && googleClientId && (
-          <div className="mt-5 border-t border-slate-200 pt-4">
-            {/* The GSI renderButton targets this div. We overlay a loading indicator when
-                a Google sign-in is in flight because the GSI button is uncontrolled. */}
-            <div className="relative">
-              <div
-                ref={googleBtnRef}
-                className={`flex justify-center transition-opacity ${googleLoading ? 'opacity-50 pointer-events-none' : ''}`}
-                aria-busy={googleLoading}
-              />
-              {googleLoading && (
-                <p className="mt-2 text-center text-xs text-slate-500" aria-live="polite">
-                  Signing in with Google…
-                </p>
-              )}
+          {mode === 'sign-in' && googleClientId && (
+            <div className="mt-5 border-t border-zinc-800 pt-4">
+              {/* The GSI renderButton targets this div. We overlay a loading indicator when
+                  a Google sign-in is in flight because the GSI button is uncontrolled. */}
+              <div className="relative">
+                <div
+                  ref={googleBtnRef}
+                  className={`flex justify-center transition-opacity ${googleLoading ? 'pointer-events-none opacity-50' : ''}`}
+                  aria-busy={googleLoading}
+                />
+                {googleLoading && (
+                  <p className="mt-2 text-center text-xs text-zinc-400" aria-live="polite">
+                    Signing in with Google…
+                  </p>
+                )}
+              </div>
             </div>
-          </div>
-        )}
+          )}
+        </div>
       </div>
     </div>
   );
@@ -488,6 +527,26 @@ function EyeOffIcon(props: SVGProps<SVGSVGElement>) {
       <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68" />
       <path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61" />
       <line x1="2" y1="2" x2="22" y2="22" />
+    </svg>
+  );
+}
+
+function ArrowLeftIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width="14"
+      height="14"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      {...props}
+    >
+      <path d="m12 19-7-7 7-7" />
+      <path d="M19 12H5" />
     </svg>
   );
 }

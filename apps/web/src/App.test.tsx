@@ -45,9 +45,14 @@ describe('App', () => {
     renderApp(['/']);
 
     expect(
-      await screen.findByRole('heading', { name: 'Property care, all in one place.' }),
+      await screen.findByRole('heading', {
+        name: 'Maintenance tracking & amenity booking for residential societies.',
+      }),
     ).toBeInTheDocument();
-    expect(screen.getAllByRole('link', { name: 'Sign in' })[0]).toHaveAttribute('href', '/login');
+    expect(screen.getByRole('link', { name: 'Operations Portal' })).toHaveAttribute(
+      'href',
+      '/login',
+    );
     expect(screen.getByText('Track maintenance')).toBeInTheDocument();
     expect(screen.getByText('Schedule amenities')).toBeInTheDocument();
     expect(
@@ -74,7 +79,9 @@ describe('App', () => {
 
     expect(screen.getByText('Loading session...')).toBeInTheDocument();
     expect(
-      screen.queryByRole('heading', { name: 'Property care, all in one place.' }),
+      screen.queryByRole('heading', {
+        name: 'Maintenance tracking & amenity booking for residential societies.',
+      }),
     ).not.toBeInTheDocument();
 
     await act(async () => {
@@ -82,7 +89,9 @@ describe('App', () => {
     });
 
     expect(
-      await screen.findByRole('heading', { name: 'Property care, all in one place.' }),
+      await screen.findByRole('heading', {
+        name: 'Maintenance tracking & amenity booking for residential societies.',
+      }),
     ).toBeInTheDocument();
   });
 
@@ -130,7 +139,7 @@ describe('App', () => {
     renderApp(['/dashboard?tab=overview'], true);
 
     expect(
-      await screen.findByRole('heading', { name: 'Sign in to Property Ops' }),
+      await screen.findByRole('heading', { name: 'Sign in to Nivas Operations' }),
     ).toBeInTheDocument();
     await waitFor(() => {
       expect(screen.getByTestId('location-state')).toHaveTextContent(

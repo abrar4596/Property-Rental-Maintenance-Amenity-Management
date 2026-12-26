@@ -77,14 +77,14 @@ export function TicketDetailPage() {
   });
 
   if (ticketQuery.isLoading) {
-    return <p className="text-sm text-slate-600">Loading ticket...</p>;
+    return <p className="text-sm text-zinc-400">Loading ticket...</p>;
   }
 
   if (ticketQuery.isError || !ticket) {
     return (
       <div className="space-y-2">
-        <p className="text-sm text-red-600">Unable to load ticket.</p>
-        <Link to="/maintenance" className="text-sm underline">
+        <p className="text-sm text-red-300">Unable to load ticket.</p>
+        <Link to="/maintenance" className="text-sm text-amber-300 underline">
           Back to maintenance
         </Link>
       </div>
@@ -109,18 +109,22 @@ export function TicketDetailPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="reveal-up space-y-6">
       <div>
-        <Link to="/maintenance" className="text-xs font-medium text-slate-500 underline">
+        <Link to="/maintenance" className="text-xs font-medium text-amber-300 underline">
           Back to Maintenance
         </Link>
         <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
-          <h1 className="text-xl font-semibold text-slate-900">{ticket.title}</h1>
+          <h1 className="text-xl font-semibold text-zinc-50 [text-wrap:balance]">{ticket.title}</h1>
           <StatusBadge status={ticket.status} />
         </div>
-        <div className="mt-2 flex flex-wrap gap-2 text-xs text-slate-600">
-          <span className="rounded bg-slate-100 px-2 py-0.5 font-medium">{ticket.category}</span>
-          <span className="rounded bg-slate-100 px-2 py-0.5 font-medium">{ticket.priority}</span>
+        <div className="mt-2 flex flex-wrap gap-2 text-xs text-zinc-400">
+          <span className="rounded border border-zinc-700 bg-zinc-900 px-2 py-0.5 font-mono text-[11px] font-medium text-zinc-200">
+            {ticket.category}
+          </span>
+          <span className="rounded border border-zinc-700 bg-zinc-900 px-2 py-0.5 font-mono text-[11px] font-medium text-zinc-200">
+            {ticket.priority}
+          </span>
           <span>Created {new Date(ticket.createdAt).toLocaleString()}</span>
         </div>
       </div>
@@ -128,19 +132,19 @@ export function TicketDetailPage() {
       {actionError && (
         <div
           role="alert"
-          className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700"
+          className="rounded-lg border border-red-900/70 bg-red-950/60 px-3 py-2 text-sm text-red-200"
         >
           {actionError}
         </div>
       )}
 
-      <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-        <h2 className="text-sm font-semibold text-slate-900">Description</h2>
-        <p className="mt-2 whitespace-pre-wrap text-sm text-slate-700">{ticket.description}</p>
+      <section className="rounded-xl border border-zinc-800 bg-zinc-900/80 p-5">
+        <h2 className="text-sm font-semibold text-zinc-50">Description</h2>
+        <p className="mt-2 whitespace-pre-wrap text-sm text-zinc-300">{ticket.description}</p>
 
         {ticket.photos.length > 0 && (
           <div className="mt-4">
-            <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500">Photos</h3>
+            <h3 className="text-xs font-semibold uppercase tracking-wide text-zinc-400">Photos</h3>
             <div className="mt-2 flex flex-wrap gap-3">
               {ticket.photos.map((photo, idx) => (
                 <a
@@ -148,7 +152,7 @@ export function TicketDetailPage() {
                   href={photo.url}
                   target="_blank"
                   rel="noreferrer"
-                  className="block overflow-hidden rounded-lg border border-slate-200"
+                  className="block overflow-hidden rounded-lg border border-zinc-700"
                 >
                   <img
                     src={photo.url}
@@ -165,15 +169,15 @@ export function TicketDetailPage() {
       {(user?.role === ROLES.MANAGER || canUpdateStatus) && (
         <div className="grid gap-4 sm:grid-cols-2">
           {user?.role === ROLES.MANAGER && (
-            <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-              <h2 className="text-sm font-semibold text-slate-900">Assign Staff</h2>
+            <section className="rounded-xl border border-zinc-800 bg-zinc-900/80 p-5">
+              <h2 className="text-sm font-semibold text-zinc-50">Assign Staff</h2>
               <form onSubmit={handleAssign} className="mt-3 space-y-3">
                 <select
                   aria-label="Select staff member"
                   required
                   value={selectedStaff}
                   onChange={(e) => setSelectedStaff(e.target.value)}
-                  className="block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                  className="block w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 focus:border-amber-300 focus:outline-none focus:ring-1 focus:ring-amber-300"
                 >
                   <option value="">Choose staff...</option>
                   {(staffQuery.data?.data ?? []).map((s) => (
@@ -187,12 +191,12 @@ export function TicketDetailPage() {
                   placeholder="Assignment note (optional)"
                   value={assignNote}
                   onChange={(e) => setAssignNote(e.target.value)}
-                  className="block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                  className="block w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-500 focus:border-amber-300 focus:outline-none focus:ring-1 focus:ring-amber-300"
                 />
                 <button
                   type="submit"
                   disabled={assignMutation.isPending}
-                  className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
+                  className="rounded-lg bg-amber-300 px-4 py-2 text-sm font-semibold text-zinc-950 hover:bg-amber-200 disabled:opacity-50"
                 >
                   {assignMutation.isPending ? 'Assigning...' : 'Assign'}
                 </button>
@@ -201,15 +205,15 @@ export function TicketDetailPage() {
           )}
 
           {canUpdateStatus && nextStatus && (
-            <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-              <h2 className="text-sm font-semibold text-slate-900">Update Status</h2>
+            <section className="rounded-xl border border-zinc-800 bg-zinc-900/80 p-5">
+              <h2 className="text-sm font-semibold text-zinc-50">Update Status</h2>
               <div className="mt-3 space-y-3">
                 <input
                   type="text"
                   placeholder="Status note (optional)"
                   value={statusNote}
                   onChange={(e) => setStatusNote(e.target.value)}
-                  className="block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                  className="block w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-500 focus:border-amber-300 focus:outline-none focus:ring-1 focus:ring-amber-300"
                 />
                 <button
                   type="button"
@@ -220,7 +224,7 @@ export function TicketDetailPage() {
                       note: statusNote || undefined,
                     })
                   }
-                  className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
+                  className="rounded-lg bg-amber-300 px-4 py-2 text-sm font-semibold text-zinc-950 hover:bg-amber-200 disabled:opacity-50"
                 >
                   {nextStatus === TICKET_STATUS.IN_PROGRESS ? 'Mark In Progress' : 'Mark Completed'}
                 </button>
@@ -230,19 +234,19 @@ export function TicketDetailPage() {
         </div>
       )}
 
-      <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-        <h2 className="text-sm font-semibold text-slate-900">Activity History</h2>
+      <section className="rounded-xl border border-zinc-800 bg-zinc-900/80 p-5">
+        <h2 className="text-sm font-semibold text-zinc-50">Activity History</h2>
         <ol className="mt-3 space-y-3">
           {ticket.history.map((entry, idx) => (
-            <li key={idx} className="border-l-2 border-slate-200 pl-3 text-xs text-slate-700">
-              <div className="font-medium text-slate-900">
+            <li key={idx} className="border-l-2 border-zinc-700 pl-3 text-xs text-zinc-300">
+              <div className="font-medium text-zinc-100">
                 {entry.action === 'CREATED' && 'Ticket created'}
                 {entry.action === 'ASSIGNED' && 'Assigned to staff'}
                 {entry.action === 'STATUS_CHANGED' &&
                   `Status changed: ${entry.fromStatus} -> ${entry.toStatus}`}
               </div>
-              {entry.note && <p className="mt-0.5 text-slate-600">{entry.note}</p>}
-              <div className="mt-0.5 text-slate-400">
+              {entry.note && <p className="mt-0.5 text-zinc-400">{entry.note}</p>}
+              <div className="mt-0.5 text-zinc-500">
                 {entry.actorRole} · {new Date(entry.timestamp).toLocaleString()}
               </div>
             </li>

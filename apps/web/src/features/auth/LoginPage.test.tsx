@@ -355,4 +355,25 @@ describe('LoginPage', () => {
       expect(body.token).toBe('invite-token');
     });
   });
+
+  it('navigates back to the home route from the top-left back button', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(unauthorizedResponse()));
+
+    render(
+      <MemoryRouter initialEntries={['/login']}>
+        <AuthProvider>
+          <Routes>
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/" element={<div>Landing Route</div>} />
+          </Routes>
+        </AuthProvider>
+      </MemoryRouter>,
+    );
+
+    const backBtn = screen.getByRole('button', { name: 'Go back' });
+    expect(backBtn).toBeInTheDocument();
+    fireEvent.click(backBtn);
+
+    expect(await screen.findByText('Landing Route')).toBeInTheDocument();
+  });
 });

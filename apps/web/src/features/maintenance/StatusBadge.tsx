@@ -4,17 +4,17 @@ const STATUS_CONFIG: Record<TicketStatus, { label: string; symbol: string; class
   [TICKET_STATUS.PENDING]: {
     label: 'Pending',
     symbol: '○',
-    classes: 'bg-amber-50 text-amber-800 border-amber-200',
+    classes: 'border-amber-700/60 bg-amber-950/50 text-amber-300',
   },
   [TICKET_STATUS.IN_PROGRESS]: {
     label: 'In Progress',
     symbol: '◐',
-    classes: 'bg-sky-50 text-sky-800 border-sky-200',
+    classes: 'border-sky-700/60 bg-sky-950/50 text-sky-300',
   },
   [TICKET_STATUS.COMPLETED]: {
     label: 'Completed',
     symbol: '●',
-    classes: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+    classes: 'border-emerald-700/60 bg-emerald-950/50 text-emerald-300',
   },
 };
 

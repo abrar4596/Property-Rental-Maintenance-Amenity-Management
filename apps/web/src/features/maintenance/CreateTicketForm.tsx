@@ -142,14 +142,14 @@ export function CreateTicketForm({ onCreated }: { onCreated?: (ticket: TicketDto
       {error && (
         <div
           role="alert"
-          className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700"
+          className="rounded-lg border border-red-900/70 bg-red-950/60 px-3 py-2 text-sm text-red-200"
         >
           {error}
         </div>
       )}
 
       <div>
-        <label htmlFor="ticket-title" className="block text-sm font-medium text-slate-700">
+        <label htmlFor="ticket-title" className="block text-sm font-medium text-zinc-200">
           Title
         </label>
         <input
@@ -159,20 +159,20 @@ export function CreateTicketForm({ onCreated }: { onCreated?: (ticket: TicketDto
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           placeholder="e.g. Kitchen sink leaking"
-          className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+          className="mt-1 block w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-500 focus:border-amber-300 focus:outline-none focus:ring-1 focus:ring-amber-300"
         />
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2">
         <div>
-          <label htmlFor="ticket-category" className="block text-sm font-medium text-slate-700">
+          <label htmlFor="ticket-category" className="block text-sm font-medium text-zinc-200">
             Category
           </label>
           <select
             id="ticket-category"
             value={category}
             onChange={(e) => setCategory(e.target.value as TicketCategory)}
-            className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+            className="mt-1 block w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 focus:border-amber-300 focus:outline-none focus:ring-1 focus:ring-amber-300"
           >
             {Object.values(TICKET_CATEGORY).map((cat) => (
               <option key={cat} value={cat}>
@@ -183,14 +183,14 @@ export function CreateTicketForm({ onCreated }: { onCreated?: (ticket: TicketDto
         </div>
 
         <div>
-          <label htmlFor="ticket-priority" className="block text-sm font-medium text-slate-700">
+          <label htmlFor="ticket-priority" className="block text-sm font-medium text-zinc-200">
             Priority
           </label>
           <select
             id="ticket-priority"
             value={priority}
             onChange={(e) => setPriority(e.target.value as TicketPriority)}
-            className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+            className="mt-1 block w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 focus:border-amber-300 focus:outline-none focus:ring-1 focus:ring-amber-300"
           >
             {Object.values(TICKET_PRIORITY).map((prio) => (
               <option key={prio} value={prio}>
@@ -202,7 +202,7 @@ export function CreateTicketForm({ onCreated }: { onCreated?: (ticket: TicketDto
       </div>
 
       <div>
-        <label htmlFor="ticket-description" className="block text-sm font-medium text-slate-700">
+        <label htmlFor="ticket-description" className="block text-sm font-medium text-zinc-200">
           Description
         </label>
         <textarea
@@ -212,12 +212,12 @@ export function CreateTicketForm({ onCreated }: { onCreated?: (ticket: TicketDto
           value={description}
           onChange={(e) => setDescription(e.target.value)}
           placeholder="Describe the issue and location..."
-          className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+          className="mt-1 block w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-500 focus:border-amber-300 focus:outline-none focus:ring-1 focus:ring-amber-300"
         />
       </div>
 
       <div>
-        <label htmlFor="ticket-photos" className="block text-sm font-medium text-slate-700">
+        <label htmlFor="ticket-photos" className="block text-sm font-medium text-zinc-200">
           Photos (up to 3, max 5 MB each, JPEG/PNG/WebP)
         </label>
         <input
@@ -227,13 +227,16 @@ export function CreateTicketForm({ onCreated }: { onCreated?: (ticket: TicketDto
           multiple
           disabled={uploading || photos.length >= 3}
           onChange={(e) => void handleFileChange(e)}
-          className="mt-1 block w-full text-xs text-slate-600"
+          className="mt-1 block w-full text-xs text-zinc-400 file:mr-3 file:rounded-md file:border file:border-zinc-700 file:bg-zinc-900 file:px-3 file:py-1 file:text-xs file:font-medium file:text-zinc-200"
         />
-        {uploading && <p className="mt-1 text-xs text-slate-500">Uploading photo...</p>}
+        {uploading && <p className="mt-1 text-xs text-zinc-400">Uploading photo...</p>}
         {photos.length > 0 && (
           <div className="mt-2 flex flex-wrap gap-2">
             {photos.map((photo, idx) => (
-              <div key={photo.publicId} className="relative rounded border border-slate-200 p-1">
+              <div
+                key={photo.publicId}
+                className="relative rounded border border-zinc-800 bg-zinc-950 p-1"
+              >
                 <img
                   src={photo.url}
                   alt={`Attachment ${idx + 1}`}
@@ -244,7 +247,7 @@ export function CreateTicketForm({ onCreated }: { onCreated?: (ticket: TicketDto
                   onClick={() =>
                     setPhotos((prev) => prev.filter((p) => p.publicId !== photo.publicId))
                   }
-                  className="mt-1 block w-full text-center text-[11px] text-red-600 underline"
+                  className="mt-1 block w-full text-center text-[11px] text-red-400 underline"
                 >
                   Remove
                 </button>
@@ -257,7 +260,7 @@ export function CreateTicketForm({ onCreated }: { onCreated?: (ticket: TicketDto
       <button
         type="submit"
         disabled={uploading || createMutation.isPending}
-        className="w-full rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-medium text-white hover:bg-slate-800 disabled:opacity-50 sm:w-auto"
+        className="w-full rounded-lg bg-amber-300 px-4 py-2.5 text-sm font-semibold text-zinc-950 transition-colors hover:bg-amber-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300 disabled:opacity-50 sm:w-auto"
       >
         {createMutation.isPending ? 'Submitting...' : 'Submit Ticket'}
       </button>

@@ -155,11 +155,13 @@ export function AmenitiesPage() {
   const bookings = bookingsQuery.data?.data ?? [];
 
   return (
-    <div className="space-y-6">
+    <div className="reveal-up space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold text-slate-900">Amenities &amp; Bookings</h1>
-          <p className="mt-0.5 text-xs text-slate-500">
+          <h1 className="text-xl font-semibold text-zinc-50 [text-wrap:balance]">
+            Amenities &amp; Bookings
+          </h1>
+          <p className="mt-0.5 text-xs text-zinc-400">
             Slot availability refreshes every 20s in the property&apos;s local time zone.
           </p>
         </div>
@@ -172,7 +174,7 @@ export function AmenitiesPage() {
               setSelectedPropertyId(e.target.value);
               setSelectedAmenityId('');
             }}
-            className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+            className="rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-1.5 text-sm text-zinc-100 focus:border-amber-300 focus:outline-none focus:ring-1 focus:ring-amber-300"
           >
             {properties.map((p) => (
               <option key={p.id} value={p.id}>
@@ -186,15 +188,15 @@ export function AmenitiesPage() {
       {actionError && (
         <div
           role="alert"
-          className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700"
+          className="rounded-lg border border-red-900/70 bg-red-950/60 px-3 py-2 text-sm text-red-200"
         >
           {actionError}
         </div>
       )}
 
       {user?.role === ROLES.MANAGER && activePropertyId && (
-        <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-          <h2 className="text-base font-semibold text-slate-900">Add Amenity</h2>
+        <section className="rounded-xl border border-zinc-800 bg-zinc-900/80 p-5">
+          <h2 className="text-base font-semibold text-zinc-50">Add Amenity</h2>
           <form onSubmit={handleCreateAmenity} className="mt-3 grid gap-3 sm:grid-cols-4">
             <input
               type="text"
@@ -203,7 +205,7 @@ export function AmenitiesPage() {
               required
               value={amenityName}
               onChange={(e) => setAmenityName(e.target.value)}
-              className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+              className="rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-1.5 text-sm text-zinc-100 placeholder:text-zinc-500 focus:border-amber-300 focus:outline-none focus:ring-1 focus:ring-amber-300"
             />
             <input
               type="time"
@@ -211,7 +213,7 @@ export function AmenitiesPage() {
               required
               value={openTime}
               onChange={(e) => setOpenTime(e.target.value)}
-              className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+              className="rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-1.5 text-sm text-zinc-100 focus:border-amber-300 focus:outline-none focus:ring-1 focus:ring-amber-300"
             />
             <input
               type="time"
@@ -219,7 +221,7 @@ export function AmenitiesPage() {
               required
               value={closeTime}
               onChange={(e) => setCloseTime(e.target.value)}
-              className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+              className="rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-1.5 text-sm text-zinc-100 focus:border-amber-300 focus:outline-none focus:ring-1 focus:ring-amber-300"
             />
             <div className="flex gap-2">
               <input
@@ -230,12 +232,12 @@ export function AmenitiesPage() {
                 step={15}
                 value={slotDurationMinutes}
                 onChange={(e) => setSlotDurationMinutes(Number(e.target.value))}
-                className="w-24 rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+                className="w-24 rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-1.5 text-sm text-zinc-100 focus:border-amber-300 focus:outline-none focus:ring-1 focus:ring-amber-300"
               />
               <button
                 type="submit"
                 disabled={createAmenityMutation.isPending}
-                className="rounded-lg bg-slate-900 px-4 py-1.5 text-sm font-medium text-white"
+                className="rounded-lg bg-amber-300 px-4 py-1.5 text-sm font-semibold text-zinc-950 hover:bg-amber-200"
               >
                 Add
               </button>
@@ -244,12 +246,12 @@ export function AmenitiesPage() {
         </section>
       )}
 
-      <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-        <h2 className="text-base font-semibold text-slate-900">Check Availability</h2>
+      <section className="rounded-xl border border-zinc-800 bg-zinc-900/80 p-5">
+        <h2 className="text-base font-semibold text-zinc-50">Check Availability</h2>
 
-        {amenitiesQuery.isLoading && <p className="mt-3 text-sm text-slate-500">Loading...</p>}
+        {amenitiesQuery.isLoading && <p className="mt-3 text-sm text-zinc-400">Loading...</p>}
         {!amenitiesQuery.isLoading && amenities.length === 0 && (
-          <p className="mt-3 text-sm text-slate-500">No amenities configured for this property.</p>
+          <p className="mt-3 text-sm text-zinc-400">No amenities configured for this property.</p>
         )}
 
         {amenities.length > 0 && (
@@ -263,7 +265,7 @@ export function AmenitiesPage() {
                   setSelectedSlotStart('');
                   setSelectedSlotEnd('');
                 }}
-                className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+                className="rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-1.5 text-sm text-zinc-100 focus:border-amber-300 focus:outline-none focus:ring-1 focus:ring-amber-300"
               >
                 {amenities.map((a) => (
                   <option key={a.id} value={a.id}>
@@ -281,17 +283,19 @@ export function AmenitiesPage() {
                   setSelectedSlotStart('');
                   setSelectedSlotEnd('');
                 }}
-                className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+                className="rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-1.5 text-sm text-zinc-100 focus:border-amber-300 focus:outline-none focus:ring-1 focus:ring-amber-300"
               />
             </div>
 
             {availabilityQuery.isLoading && (
-              <p className="text-sm text-slate-500">Loading slots...</p>
+              <p className="text-sm text-zinc-400">Loading slots...</p>
             )}
 
             {availability && (
               <div>
-                <p className="mb-2 text-xs text-slate-500">Time zone: {availability.timezone}</p>
+                <p className="mb-2 text-xs font-mono text-zinc-400">
+                  TIME ZONE: {availability.timezone}
+                </p>
                 <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                   {availability.slots.map((slot) => {
                     const isSelected = selectedSlotStart === slot.slotStart;
@@ -304,12 +308,12 @@ export function AmenitiesPage() {
                           setSelectedSlotStart(slot.slotStart);
                           setSelectedSlotEnd(slot.slotEnd);
                         }}
-                        className={`rounded-lg border px-3 py-2 text-xs font-medium ${
+                        className={`rounded-lg border px-3 py-2 text-xs font-medium transition-colors ${
                           !slot.available
-                            ? 'cursor-not-allowed border-slate-200 bg-slate-100 text-slate-400'
+                            ? 'cursor-not-allowed border-zinc-800 bg-zinc-950 text-zinc-600'
                             : isSelected
-                              ? 'border-slate-900 bg-slate-900 text-white'
-                              : 'border-slate-300 bg-white text-slate-800 hover:border-slate-500'
+                              ? 'border-amber-300 bg-amber-300 text-zinc-950'
+                              : 'border-zinc-700 bg-zinc-950 text-zinc-100 hover:border-amber-300/70'
                         }`}
                       >
                         {formatSlotTime(slot.slotStart, availability.timezone)} –{' '}
@@ -334,7 +338,7 @@ export function AmenitiesPage() {
                           endTime: selectedSlotEnd,
                         })
                       }
-                      className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800 disabled:opacity-50"
+                      className="rounded-lg bg-amber-300 px-4 py-2 text-sm font-semibold text-zinc-950 transition-colors hover:bg-amber-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300 disabled:opacity-50"
                     >
                       {bookMutation.isPending ? 'Booking...' : 'Confirm Booking'}
                     </button>
@@ -346,16 +350,16 @@ export function AmenitiesPage() {
         )}
       </section>
 
-      <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-        <h2 className="text-base font-semibold text-slate-900">
+      <section className="rounded-xl border border-zinc-800 bg-zinc-900/80 p-5">
+        <h2 className="text-base font-semibold text-zinc-50">
           {user?.role === ROLES.MANAGER ? 'Property Bookings' : 'My Bookings'}
         </h2>
-        {bookingsQuery.isLoading && <p className="mt-3 text-sm text-slate-500">Loading...</p>}
+        {bookingsQuery.isLoading && <p className="mt-3 text-sm text-zinc-400">Loading...</p>}
         {!bookingsQuery.isLoading && bookings.length === 0 && (
-          <p className="mt-3 text-sm text-slate-500">No bookings yet.</p>
+          <p className="mt-3 text-sm text-zinc-400">No bookings yet.</p>
         )}
         {bookings.length > 0 && (
-          <ul className="mt-3 divide-y divide-slate-100">
+          <ul className="mt-3 divide-y divide-zinc-800">
             {bookings.map((b) => {
               const isFuture = new Date(b.startTime).getTime() > Date.now();
               return (
@@ -364,15 +368,15 @@ export function AmenitiesPage() {
                   className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-sm"
                 >
                   <div>
-                    <div className="font-medium text-slate-900">
+                    <div className="font-medium text-zinc-100">
                       {new Date(b.startTime).toLocaleString()} –{' '}
                       {new Date(b.endTime).toLocaleTimeString()}
                     </div>
                     <span
-                      className={`inline-block rounded-full px-2 py-0.5 text-xs font-medium ${
+                      className={`mt-1 inline-block rounded-full border px-2 py-0.5 text-xs font-medium ${
                         b.status === BOOKING_STATUS.CONFIRMED
-                          ? 'bg-emerald-50 text-emerald-700'
-                          : 'bg-slate-100 text-slate-600'
+                          ? 'border-emerald-700/60 bg-emerald-950/50 text-emerald-300'
+                          : 'border-zinc-700 bg-zinc-950 text-zinc-400'
                       }`}
                     >
                       {b.status}
@@ -383,7 +387,7 @@ export function AmenitiesPage() {
                       type="button"
                       disabled={cancelMutation.isPending}
                       onClick={() => cancelMutation.mutate(b.id)}
-                      className="rounded border border-slate-300 px-3 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                      className="rounded border border-zinc-700 px-3 py-1 text-xs font-medium text-zinc-200 hover:border-zinc-500 hover:bg-zinc-800"
                     >
                       Cancel
                     </button>

@@ -44,18 +44,18 @@ export function MaintenancePage() {
         : 'My Maintenance Requests';
 
   return (
-    <div className="space-y-5">
+    <div className="reveal-up space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold text-slate-900">{heading}</h1>
-          <p className="mt-0.5 text-xs text-slate-500">Auto-refreshes every 20s while active.</p>
+          <h1 className="text-xl font-semibold text-zinc-50 [text-wrap:balance]">{heading}</h1>
+          <p className="mt-0.5 text-xs text-zinc-400">Auto-refreshes every 20s while active.</p>
         </div>
 
         {user?.role === ROLES.TENANT && (
           <button
             type="button"
             onClick={() => setShowCreate((v) => !v)}
-            className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800"
+            className="rounded-lg bg-amber-300 px-4 py-2 text-sm font-semibold text-zinc-950 transition-colors hover:bg-amber-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300"
           >
             {showCreate ? 'Close Form' : 'New Request'}
           </button>
@@ -63,13 +63,13 @@ export function MaintenancePage() {
       </div>
 
       {showCreate && user?.role === ROLES.TENANT && (
-        <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
-          <h2 className="mb-3 text-base font-semibold text-slate-900">Report an Issue</h2>
+        <section className="rounded-xl border border-zinc-800 bg-zinc-900/80 p-4 sm:p-5">
+          <h2 className="mb-3 text-base font-semibold text-zinc-50">Report an Issue</h2>
           <CreateTicketForm onCreated={() => setShowCreate(false)} />
         </section>
       )}
 
-      <section className="flex flex-wrap gap-2 rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
+      <section className="flex flex-wrap gap-2 rounded-xl border border-zinc-800 bg-zinc-900/80 p-3">
         <select
           aria-label="Filter by status"
           value={statusFilter}
@@ -77,7 +77,7 @@ export function MaintenancePage() {
             setStatusFilter(e.target.value);
             setPage(1);
           }}
-          className="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs sm:text-sm"
+          className="rounded-lg border border-zinc-700 bg-zinc-950 px-2.5 py-1.5 text-xs text-zinc-100 focus:border-amber-300 focus:outline-none focus:ring-1 focus:ring-amber-300 sm:text-sm"
         >
           <option value="">All Statuses</option>
           {Object.values(TICKET_STATUS).map((s) => (
@@ -94,7 +94,7 @@ export function MaintenancePage() {
             setCategoryFilter(e.target.value);
             setPage(1);
           }}
-          className="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs sm:text-sm"
+          className="rounded-lg border border-zinc-700 bg-zinc-950 px-2.5 py-1.5 text-xs text-zinc-100 focus:border-amber-300 focus:outline-none focus:ring-1 focus:ring-amber-300 sm:text-sm"
         >
           <option value="">All Categories</option>
           {Object.values(TICKET_CATEGORY).map((c) => (
@@ -111,7 +111,7 @@ export function MaintenancePage() {
             setPriorityFilter(e.target.value);
             setPage(1);
           }}
-          className="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs sm:text-sm"
+          className="rounded-lg border border-zinc-700 bg-zinc-950 px-2.5 py-1.5 text-xs text-zinc-100 focus:border-amber-300 focus:outline-none focus:ring-1 focus:ring-amber-300 sm:text-sm"
         >
           <option value="">All Priorities</option>
           {Object.values(TICKET_PRIORITY).map((p) => (
@@ -125,20 +125,20 @@ export function MaintenancePage() {
       {isLoading && (
         <div className="space-y-3">
           {[1, 2, 3].map((n) => (
-            <div key={n} className="h-20 animate-pulse rounded-xl bg-slate-200" />
+            <div key={n} className="h-20 animate-pulse rounded-xl bg-zinc-900" />
           ))}
         </div>
       )}
 
       {isError && (
-        <div className="rounded-xl border border-red-200 bg-red-50 p-4">
-          <p className="text-sm text-red-700">
+        <div className="rounded-xl border border-red-900/70 bg-red-950/50 p-4">
+          <p className="text-sm text-red-200">
             {error instanceof Error ? error.message : 'Failed to load tickets.'}
           </p>
           <button
             type="button"
             onClick={() => void refetch()}
-            className="mt-2 rounded-md border border-red-300 bg-white px-3 py-1 text-xs font-medium text-red-700"
+            className="mt-2 rounded-md border border-red-800 bg-zinc-900 px-3 py-1 text-xs font-medium text-red-200"
           >
             Retry
           </button>
@@ -146,13 +146,13 @@ export function MaintenancePage() {
       )}
 
       {data && data.data.length === 0 && (
-        <div className="rounded-xl border border-slate-200 bg-white p-6 text-center shadow-sm">
-          <p className="text-sm text-slate-600">No maintenance tickets match the current view.</p>
+        <div className="rounded-xl border border-zinc-800 bg-zinc-900/80 p-6 text-center">
+          <p className="text-sm text-zinc-400">No maintenance tickets match the current view.</p>
           {user?.role === ROLES.TENANT && !showCreate && (
             <button
               type="button"
               onClick={() => setShowCreate(true)}
-              className="mt-3 rounded-lg bg-slate-900 px-4 py-2 text-xs font-medium text-white"
+              className="mt-3 rounded-lg bg-amber-300 px-4 py-2 text-xs font-semibold text-zinc-950 hover:bg-amber-200"
             >
               Submit your first request
             </button>
@@ -166,22 +166,20 @@ export function MaintenancePage() {
             <Link
               key={ticket.id}
               to={`/maintenance/${ticket.id}`}
-              className="block rounded-xl border border-slate-200 bg-white p-4 shadow-sm hover:border-slate-400"
+              className="block rounded-xl border border-zinc-800 bg-zinc-900/80 p-4 transition-colors hover:border-zinc-600"
             >
               <div className="flex flex-wrap items-start justify-between gap-2">
-                <h2 className="text-sm font-semibold text-slate-900 sm:text-base">
-                  {ticket.title}
-                </h2>
+                <h2 className="text-sm font-semibold text-zinc-50 sm:text-base">{ticket.title}</h2>
                 <StatusBadge status={ticket.status} />
               </div>
-              <p className="mt-1 line-clamp-2 text-xs text-slate-600 sm:text-sm">
+              <p className="mt-1 line-clamp-2 text-xs text-zinc-300 sm:text-sm">
                 {ticket.description}
               </p>
-              <div className="mt-2.5 flex flex-wrap items-center gap-2 text-xs text-slate-500">
-                <span className="rounded bg-slate-100 px-2 py-0.5 font-medium text-slate-700">
+              <div className="mt-2.5 flex flex-wrap items-center gap-2 text-xs text-zinc-400">
+                <span className="rounded border border-zinc-700 bg-zinc-950 px-2 py-0.5 font-mono text-[11px] font-medium text-zinc-200">
                   {ticket.category}
                 </span>
-                <span className="rounded bg-slate-100 px-2 py-0.5 font-medium text-slate-700">
+                <span className="rounded border border-zinc-700 bg-zinc-950 px-2 py-0.5 font-mono text-[11px] font-medium text-zinc-200">
                   {ticket.priority}
                 </span>
                 <span>{new Date(ticket.createdAt).toLocaleString()}</span>
@@ -190,12 +188,12 @@ export function MaintenancePage() {
           ))}
 
           {data.pagination.totalPages > 1 && (
-            <div className="flex items-center justify-between pt-2 text-xs text-slate-600">
+            <div className="flex items-center justify-between pt-2 text-xs text-zinc-400">
               <button
                 type="button"
                 disabled={page <= 1}
                 onClick={() => setPage((p) => p - 1)}
-                className="rounded border border-slate-300 px-3 py-1 disabled:opacity-40"
+                className="rounded border border-zinc-700 px-3 py-1 text-zinc-200 disabled:opacity-40"
               >
                 Previous
               </button>
@@ -206,7 +204,7 @@ export function MaintenancePage() {
                 type="button"
                 disabled={page >= data.pagination.totalPages}
                 onClick={() => setPage((p) => p + 1)}
-                className="rounded border border-slate-300 px-3 py-1 disabled:opacity-40"
+                className="rounded border border-zinc-700 px-3 py-1 text-zinc-200 disabled:opacity-40"
               >
                 Next
               </button>
